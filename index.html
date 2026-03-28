@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Message for You...</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0c0c0c;
+            --card-bg: #222;
+            --heart-red: #ff4d6d;
+            --heart-glow: #ff0a54;
+            --gold: #ffde59;
+            --blue: #a2d2ff;
+            --green: #89fc00;
+            --card-shine-color: rgba(255, 255, 255, 0.2);
+            --border-glow: rgba(255, 222, 89, 0.5);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Press Start 2P', cursive;
+            color: #fff;
+            overflow: hidden;
+            padding: 20px;
+            position: relative; /* For balloons/confetti containment */
+        }
+
+        /* --- Start Screen (Overlay) --- */
+        #overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            transition: opacity 0.6s ease, visibility 0.6s;
+        }
+
+        #overlay.hidden { opacity: 0; visibility: hidden; }
+
+        .instruction {
+            margin-bottom: 40px;
+            color: var(--gold);
+            font-size: 10px;
+            text-align: center;
+            line-height: 2.5;
+            padding: 0 20px;
+        }
+
+        .start-btn {
+            background-color: var(--heart-red);
+            color: white;
+            border: 4px solid #fff;
+            padding: 18px 30px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 6px 6px 0px #551a26;
+            animation: pulseBtn 1.5s infinite;
+        }
+
+        @keyframes pulseBtn { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        /* --- Main Card Container --- */
+        .card-container {
+            text-align: center;
+            background: var(--card-bg);
+            padding: 40px 20px 30px; /* Reduced bottom padding */
+            border: 6px solid #000;
+            width: 100%;
+            max-width: 350px;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 8px 8px 0px #000;
+            z-index: 10;
+        }
+
+        .card-container.reveal {
+            opacity: 1;
+            transform: translateY(0);
+            animation: autoGlow 3s infinite alternate;
+        }
+
+        @keyframes autoGlow {
+            0% { box-shadow: 8px 8px 0px #000, 0 0 10px var(--border-glow); }
+            100% { box-shadow: 8px 8px 0px #000, 0 0 30px var(--border-glow), 0 0 50px var(--border-glow); }
+        }
+
+        /* --- Always Shining Effect --- */
+        .card-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -150%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--card-shine-color), transparent);
+            transform: skewX(-25deg);
+            pointer-events: none;
+        }
+
+        .card-container.reveal::after { animation: infiniteShine 4s infinite; }
+
+        @keyframes infiniteShine { 0% { left: -150%; } 30% { left: 150%; } 100% { left: 150%; } }
+
+        /* --- Heart Animation (Pinks/Reds Glow at peak) --- */
+        .pixel-heart {
+            position: relative;
+            width: 60px; height: 50px;
+            margin: 0 auto 30px;
+            transform: scale(0.85);
+            animation: floatAndGlow 2.5s ease-in-out infinite;
+        }
+
+        @keyframes floatAndGlow {
+            0%, 100% { 
+                transform: translateY(0) scale(0.85); 
+                filter: drop-shadow(0 0 0px transparent);
+            }
+            50% { 
+                transform: translateY(-15px) scale(0.9);
+                filter: drop-shadow(0 0 12px var(--heart-glow)) 
+                       drop-shadow(0 0 25px var(--heart-glow));
+            }
+        }
+
+        .pixel-heart::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 12px; height: 12px;
+            background: var(--heart-red);
+            box-shadow: 
+                12px 0 var(--heart-red), 36px 0 var(--heart-red), 48px 0 var(--heart-red),
+                0 12px var(--heart-red), 12px 12px var(--heart-red), 24px 12px var(--heart-red), 36px 12px var(--heart-red), 48px 12px var(--heart-red),
+                0 24px var(--heart-red), 12px 24px var(--heart-red), 24px 24px var(--heart-red), 36px 24px var(--heart-red), 48px 24px var(--heart-red),
+                12px 36px var(--heart-red), 24px 36px var(--heart-red), 36px 36px var(--heart-red),
+                24px 48px var(--heart-red);
+        }
+
+        /* Text Styles */
+        h1 { font-size: 15px; color: var(--gold); margin-bottom: 20px; line-height: 1.6; }
+        p { font-size: 11px; line-height: 2; color: var(--blue); margin-bottom: 12px; }
+        .footer-note { font-size: 8px; color: pink; margin-top: 15px; letter-spacing: 1px; }
+
+        /* --- 1. NEW SURPRISE BUTTON --- */
+        /* --- 2. CELEBRATION EFFECTS (CONFITI & BALLOONS) --- */
+        
+        /* Confetti Pieces (Generated by JS) */
+        .confetti {
+            position: fixed;
+            width: 6px; height: 6px;
+            background-color: var(--gold);
+            top: -10px;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        /* Confetti animation curves */
+        @keyframes confettiFall {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+            100% { transform: translate(var(--x), 100vh) rotate(var(--r)); opacity: 0; }
+        }
+
+        /* Flying Balloons (Generated by JS) */
+        .balloon {
+            position: fixed;
+            bottom: -110px;
+            width: 44px;
+            height: 58px;
+            background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.55), transparent 40%),
+                        radial-gradient(circle at 50% 35%, rgba(255,255,255,0.2), transparent 60%),
+                        var(--green);
+            border: 2px solid rgba(255,255,255,0.6);
+            border-radius: 50% 50% 45% 45%;
+            z-index: 30;
+            pointer-events: none;
+            box-shadow: 0 12px 18px rgba(0,0,0,0.25), inset 0 3px 10px rgba(255,255,255,0.2);
+            transform-origin: center bottom;
+            display: block;
+        }
+
+        /* Smooth string */
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -34px;
+            left: 50%;
+            width: 2px;
+            height: 38px;
+            background: linear-gradient(180deg, #ffffffcc, #ffffff33);
+            transform: translateX(-50%);
+            border-radius: 2px;
+            box-shadow: inset 0 0 2px rgba(0,0,0,0.1);
+        }
+
+        /* Gloss highlight */
+        .balloon::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 14px;
+            width: 14px;
+            height: 20px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0) 70%);
+            opacity: 0.9;
+        }
+
+        /* Float balloon UP animation */
+        @keyframes flyUp {
+            0% { transform: translateY(0); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(-120vh); opacity: 0; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="overlay">
+        <div class="instruction">>>> NEW SURPRISE DETECTED <<<<br>DECRYPTING...</div>
+        <button class="start-btn" onclick="revealMessage()">TAP START</button>
+    </div>
+
+    <div class="card-container" id="card">
+        <div class="pixel-heart"></div>
+        <h1>HAPPY BIRTHDAY<br>KUMO!</h1>
+        <p>You've reached a new Level!</p>
+        <p style="color: #fff;">Achievement: <br>"Sweetness Level Max"</p>
+        <div class="footer-note">❤ WISHING YOU ALL THE HAPPINESS ❤❤ IN THE WORLD! ❤</div>
+    </div>
+
+    <script>
+        let celebrationInterval;
+
+        function revealMessage() {
+            document.getElementById('overlay').classList.add('hidden');
+            setTimeout(() => {
+                document.getElementById('card').classList.add('reveal');
+                triggerCelebration();
+                celebrationInterval = setInterval(triggerCelebration, 4500); // repeat every 4.5s
+            }, 300);
+        }
+
+        // Lock mobile zoom/scroll
+        document.addEventListener('touchstart', function (event) {
+            if (event.touches.length > 1) event.preventDefault();
+        }, { passive: false });
+
+        // --- CELEBRATION SCRIPT ---
+
+        const colors = [
+            'var(--heart-red)', 'var(--gold)', 'var(--blue)', 
+            'var(--green)', '#ffffff', 'cyan', 'magenta'
+        ];
+
+        function triggerCelebration() {
+            // Trigger Confetti Burst (Fast)
+            for(let i = 0; i < 60; i++) {
+                createConfetti();
+            }
+
+            // Trigger Floating Ballons (Slower)
+            for(let i = 0; i < 15; i++) {
+                // Add minor delays for staggered release
+                setTimeout(createBalloon, i * 150);
+            }
+        }
+
+        function createConfetti() {
+            const confetti = document.createElement('div');
+            confetti.classList.add('confetti');
+            
+            // Random properties
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            confetti.style.left = Math.random() * 100 + 'vw';
+            
+            // Random fall velocity/rotation
+            const fallDuration = (Math.random() * 3) + 2 + 's';
+            const horizontalTravel = (Math.random() * 200) - 100 + 'px';
+            const rotation = (Math.random() * 720) + 'deg';
+
+            confetti.style.setProperty('--x', horizontalTravel);
+            confetti.style.setProperty('--r', rotation);
+            confetti.style.animation = `confettiFall ${fallDuration} ease-out forwards`;
+            
+            // Add and remove element
+            document.body.appendChild(confetti);
+            setTimeout(() => {
+                confetti.remove();
+            }, parseInt(fallDuration) * 1000);
+        }
+
+        function createBalloon() {
+            const balloon = document.createElement('div');
+            balloon.classList.add('balloon');
+            
+            // Random appearance properties
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            balloon.style.backgroundColor = randomColor;
+            balloon.style.left = Math.random() * 80 + 10 + 'vw'; // Keep away from extreme edges
+            
+            // Random speed/size (for perspective)
+            const speed = (Math.random() * 4) + 3 + 's';
+            const size = (Math.random() * 0.4) + 0.8; // between 0.8x and 1.2x scale
+
+            balloon.style.animation = `flyUp ${speed} linear forwards`;
+            balloon.style.transform = `scale(${size})`;
+            
+            // Apply a color to the pixel highlights/shadows
+            const shadowColor = getBalloonShadow(randomColor);
+            balloon.style.setProperty('--balloon-shadow', shadowColor);
+
+            document.body.appendChild(balloon);
+            setTimeout(() => {
+                balloon.remove();
+            }, parseInt(speed) * 1000);
+        }
+
+        // Quick helper to get a shadow color for the balloons
+        function getBalloonShadow(colorHex) {
+            // If the color is a variable (e.g., var(--heart-red)), we just use a dark default shadow.
+            if(colorHex.startsWith('var(')) return 'rgba(0,0,0,0.4)';
+            return 'rgba(0,0,0,0.2)'; // Failsafe
+        }
+
+    </script>
+</body>
+</html>
